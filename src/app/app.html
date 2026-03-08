@@ -87,7 +87,7 @@
               <td>{{ user.userFirstName }} {{ user.userLastName }}</td>
               <td class="text-center text-muted small">{{ user.userTel }}</td>
               <td class="text-center">
-                <span class="age-badge">{{ user.getAge() }}</span>
+                <span class="age-badge">{{ user.displayAge }}</span>
               </td>
             </tr>
             <tr *ngIf="users.length === 0">

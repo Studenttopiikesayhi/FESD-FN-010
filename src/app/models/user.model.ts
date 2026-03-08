@@ -12,39 +12,40 @@ export class User {
 
   getAge(): number {
     if (!this.dateOfBirth || this.dateOfBirth === '') {
-      throw new Error('Missing Data: ไม่พบข้อมูลวันเกิด'); // สำหรับ TC-08
+      throw new Error('Missing Data: ไม่พบข้อมูลวันเกิด');
     }
 
-    const birthDate = new Date(this.dateOfBirth);
+    // 🌟 พระเอกอยู่ตรงนี้ครับ: ตัดตัว T และเวลาทิ้ง เอาแค่วันที่ YYYY-MM-DD
+    const dateStringOnly = this.dateOfBirth.split('T')[0];
+    const birthDate = new Date(dateStringOnly);
 
-    // 1. ตรวจสอบเบื้องต้นว่ารูปแบบวันที่ถูกต้องไหม (เช่น ใส่ตัวอักษรแทนตัวเลข)
     if (isNaN(birthDate.getTime())) {
       throw new Error('Invalid Date Format: รูปแบบวันที่ไม่ถูกต้อง');
     }
 
-    // 2. [TC-07] Strict Check: ป้องกัน JavaScript ปัดวันที่ (เช่น 31 ก.พ. -> 3 มี.ค.)
-    const parts = this.dateOfBirth.split('-');
+    // [TC-07] Strict Check
+    const parts = dateStringOnly.split('-');
     if (parts.length === 3) {
       const y = parseInt(parts[0]);
-      const m = parseInt(parts[1]) - 1; // เดือนใน JS เริ่มที่ 0
+      const m = parseInt(parts[1]) - 1;
       const d = parseInt(parts[2]);
       if (
         birthDate.getFullYear() !== y ||
         birthDate.getMonth() !== m ||
         birthDate.getDate() !== d
       ) {
-        throw new Error('Invalid Date Format: รูปแบบวันที่ไม่ถูกต้อง'); // ดักจับวันที่ไม่มีอยู่จริง
+        throw new Error('Invalid Date Format: รูปแบบวันที่ไม่ถูกต้อง');
       }
     }
 
     const today = new Date();
 
-    // 3. [TC-06] ตรวจสอบวันเกิดในอนาคต
+    // [TC-06] ตรวจสอบวันเกิดในอนาคต
     if (birthDate > today) {
-      throw new Error('Invalid Date: วันเกิดอยู่ในอนาคตไม่ได้'); //
+      throw new Error('Invalid Date: วันเกิดอยู่ในอนาคตไม่ได้');
     }
 
-    // 4. การคำนวณอายุ (Logic ตาม TC-01 ถึง TC-10)
+    // การคำนวณอายุ
     let age = today.getFullYear() - birthDate.getFullYear();
     const m = today.getMonth() - birthDate.getMonth();
     if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
@@ -52,5 +53,13 @@ export class User {
     }
 
     return age;
+  }
+
+  get displayAge(): string | number {
+    try {
+      return this.getAge();
+    } catch (error) {
+      return '-';
+    }
   }
 }

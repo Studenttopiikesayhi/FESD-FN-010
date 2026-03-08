@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core'; // 🟢 เพิ่ม ChangeDetectorRef
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
@@ -15,33 +15,33 @@ export class AppComponent implements OnInit {
   registerForm!: FormGroup;
   alertMessage: string | null = null;
   alertType: 'success' | 'danger' = 'success';
-  users: User[] = []; // ไว้เก็บข้อมูลแสดงตารางข้อ 6
+  users: User[] = [];
 
   constructor(
     private fb: FormBuilder,
     private http: HttpClient,
+    private cdr: ChangeDetectorRef, // 🟢 Inject ตัวช่วยรีเฟรชหน้าจอ
   ) {}
 
   ngOnInit() {
-    // 🛡️ ข้อ 3.2: Form Validation ตามสั่งอาจารย์
     this.registerForm = this.fb.group({
       userEmail: ['', [Validators.required, Validators.email]],
       userPassword: ['', [Validators.required, Validators.minLength(8), Validators.maxLength(15)]],
       userFirstName: ['', Validators.required],
       userLastName: ['', Validators.required],
-      userTel: ['', [Validators.required, Validators.pattern('^[0-9]+$')]], // ดักต้องเป็นตัวเลขเท่านั้น
-      dateOfBirth: ['', Validators.required], // HTML5 input="date" ดักรูปแบบ YYYY-MM-DD ให้แล้ว
+      userTel: ['', [Validators.required, Validators.pattern('^[0-9]+$')]],
+      dateOfBirth: ['', Validators.required],
     });
 
-    this.loadUsers(); // โหลดรายชื่อผู้ใช้งานมารอไว้
+    this.loadUsers();
   }
 
   // ดึงข้อมูลรายชื่อมาแสดงผล
   loadUsers() {
     this.http.get<any[]>('http://localhost:3000/users').subscribe({
       next: (data) => {
-        // แปลงข้อมูลที่ได้ให้เป็น Object ของ User เพื่อให้ใช้ getAge() ได้
         this.users = data.map((item) => new User(item));
+        this.cdr.detectChanges(); // 🟢 สั่งให้ Angular รีเฟรชหน้าจอทันที!
       },
       error: (err) => console.error('Error loading users', err),
     });
@@ -50,21 +50,19 @@ export class AppComponent implements OnInit {
   // เวลากดปุ่มลงทะเบียน
   onSubmit() {
     if (this.registerForm.invalid) {
-      this.registerForm.markAllAsTouched(); // บังคับให้แสดงสีแดงถ้ากรอกผิด
+      this.registerForm.markAllAsTouched();
       return;
     }
 
-    // ส่งข้อมูลไปหา Backend
     this.http.post('http://localhost:3000/users/signup', this.registerForm.value).subscribe({
       next: (res: any) => {
-        // 🟢 ข้อ 4.1: สำเร็จ 201
         this.alertType = 'success';
         this.alertMessage = 'ลงทะเบียนสำเร็จ! (Status 201)';
         this.registerForm.reset();
-        this.loadUsers();
+
+        this.loadUsers(); // 🟢 โหลดข้อมูลใหม่ หน้าจอจะรีเฟรชอัตโนมัติจาก cdr ข้างบน
       },
       error: (err) => {
-        // 🔴 ข้อ 4.2: ดัก Error ตาม Status
         this.alertType = 'danger';
         if (err.status === 409 || err.status === 422) {
           this.alertMessage = 'อีเมลนี้ใช้ลงทะเบียนไปแล้ว! (Status ' + err.status + ')';
@@ -73,6 +71,7 @@ export class AppComponent implements OnInit {
         } else {
           this.alertMessage = 'เกิดข้อผิดพลาดที่เซิร์ฟเวอร์! (Status 500)';
         }
+        this.cdr.detectChanges(); // 🟢 บังคับรีเฟรชหน้าจอตอนโชว์ Error ด้วย
       },
     });
   }
