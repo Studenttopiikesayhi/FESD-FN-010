@@ -1,0 +1,93 @@
+/* นำเข้า Font ยอดนิยมของสาย Tech */
+@import url('https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap');
+
+:host {
+  --primary-gradient: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+  --glass-bg: rgba(255, 255, 255, 0.95);
+}
+
+body {
+  font-family: 'Kanit', sans-serif;
+  background-color: #f8fafc; /* สีพื้นหลังแบบสะอาดตา */
+  color: #1e293b;
+}
+
+.main-container {
+  padding-top: 3rem;
+  padding-bottom: 3rem;
+}
+
+/* ปรับ Card ให้ดูมีมิติ (Expensive Look) */
+.card {
+  border: none;
+  border-radius: 1rem;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  background: var(--glass-bg);
+  overflow: hidden;
+}
+
+.card-header {
+  background: var(--primary-gradient);
+  color: white;
+  padding: 1.25rem;
+  font-weight: 500;
+  border: none;
+}
+
+/* ปรับแต่ง Form ให้ดูเนี๊ยบ */
+.form-control {
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  border: 1px solid #e2e8f0;
+  transition: all 0.2s;
+}
+
+.form-control:focus {
+  border-color: #6366f1;
+  box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+}
+
+/* ปุ่มที่ดู Premium */
+.btn-primary {
+  background: var(--primary-gradient);
+  border: none;
+  padding: 0.75rem;
+  border-radius: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  transition: transform 0.2s;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.3);
+}
+
+/* ตารางแบบ Professional */
+.table {
+  margin-bottom: 0;
+}
+
+.table thead th {
+  background-color: #f1f5f9;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  color: #64748b;
+  padding: 1rem;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.table tbody td {
+  padding: 1.25rem 1rem;
+  vertical-align: middle;
+}
+
+/* Badge อายุ */
+.age-badge {
+  background: #eff6ff;
+  color: #2563eb;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  font-weight: 600;
+}
